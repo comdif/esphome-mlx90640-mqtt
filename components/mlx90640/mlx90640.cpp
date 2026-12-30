@@ -1,5 +1,5 @@
 #include "mlx90640.h"
-
+#include "esphome/components/mqtt/mqtt_client.h"
 namespace esphome::mlx90640 {
 namespace {
 
@@ -169,6 +169,21 @@ void MLX90640::update() {
   this->min_temperature_sensor_->publish_state(min_value);
   this->max_temperature_sensor_->publish_state(max_value);
   this->mean_temperature_sensor_->publish_state(mean_value);
+
+  if (mqtt::global_mqtt_client != nullptr && mqtt::global_mqtt_client->is_connected()) {
+    std::string payload = "[";
+    payload.reserve(4800);
+    for (int i = 0; i < kNumPixels; ++i) {
+      char buf[10];
+      snprintf(buf, sizeof(buf), "%.1f", pixels_[i]);
+      payload += buf;
+      if (i < kNumPixels - 1) {
+        payload += ",";
+      }
+    }
+    payload += "]";
+    mqtt::global_mqtt_client->publish("atom-pv/thermal/pixels", payload);
+  }
 }
 
 void MLX90640::dump_config() {
@@ -177,6 +192,7 @@ void MLX90640::dump_config() {
   ESP_LOGCONFIG(TAG, "  Invert: %s", invert_ ? "true" : "false");
   LOG_UPDATE_INTERVAL(this);
 }
+
 
 bool MLX90640::canHandle(AsyncWebServerRequest* request) const {
   char url[AsyncWebServerRequest::URL_BUF_SIZE];
