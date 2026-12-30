@@ -182,7 +182,7 @@ void MLX90640::update() {
       }
     }
     payload += "]";
-    mqtt::global_mqtt_client->publish("atom-pv/thermal/pixels", payload);
+    mqtt::global_mqtt_client->publish("atom-pv/thermal/pixels", payload, 0, true);
   }
 }
 
