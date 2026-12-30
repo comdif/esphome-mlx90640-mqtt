@@ -109,3 +109,18 @@ type: iframe
 url: http://<YOUR_WEB_SERVER_IP>/thermal.php
 aspect_ratio: 75%
 ```
+### HA Card Example
+
+![Home Assistant Thermal Card](./ha-card-demo.png)
+
+* **Dynamic Auto-Ranging & Smoothing:** Automatically scales the color gradient between the frame's min and max temperatures with bicubic upscaling.
+* **Hover Inspection (`°C` + Pixel Index `#0`–`#767`):** Hovering over any point displays its temperature and array index (`[#idx]`), making it easy to identify a specific spot and create a dedicated Home Assistant MQTT sensor for it:
+
+```yaml
+mqtt:
+  sensor:
+    - name: "Thermal Spot"
+      state_topic: "atom/thermal/pixels"
+      unit_of_measurement: "C"
+      value_template: "{{ value_json[399] }}" # Replace 399 with the pixel index shown on hover
+```
